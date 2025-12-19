@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Simulador Série B</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  padding: 15px;
+}
+
+h1 {
+  text-align: center;
+}
+
+select, input, button {
+  margin: 4px;
+  padding: 4px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+th, td {
+  border: 1px solid #ccc;
+  padding: 6px;
+  text-align: center;
+}
+
+.g4 { background-color: #c8f7c5; }
+.z4 { background-color: #f7c5c5; }
+</style>
+</head>
+
+<body>
+
+<h1>Simulador da Série B</h1>
+
+<h3>Inserir resultado</h3>
+
+<select id="timeCasa"></select>
+<input type="number" id="golsCasa" min="0" value="0">
+x
+<input type="number" id="golsFora" min="0" value="0">
+<select id="timeFora"></select>
+
+<br>
+<button onclick="aplicarResultado()">Aplicar Resultado</button>
+
+<table>
+<thead>
+<tr>
+  <th>Pos</th>
+  <th>Time</th>
+  <th>P</th>
+  <th>J</th>
+  <th>GP</th>
+  <th>GC</th>
+  <th>SG</th>
+</tr>
+</thead>
+<tbody id="tabela"></tbody>
+</table>
+
+<script>
+const times = [
+  "Ponte Preta",
+  "Londrina",
+  "São Bernardo",
+  "Náutico",
+  "Criciúma",
+  "Goiás",
+  "Novorizontino",
+  "CRB",
+  "Avaí",
+  "Atlético-GO",
+  "Cuiabá",
+  "América-MG",
+  "Vila Nova",
+  "Operário-PR",
+  "Athletic",
+  "Botafogo-SP",
+  "Sport",
+  "Juventude",
+  "Ceará",
+  "Fortaleza"
+];
+
+let dados = {};
+times.forEach(t => {
+  dados[t] = {p:0, j:0, gp:0, gc:0};
+});
+
+const casa = document.getElementById("timeCasa");
+const fora = document.getElementById("timeFora");
+
+times.forEach(t => {
+  casa.innerHTML += `<option>${t}</option>`;
+  fora.innerHTML += `<option>${t}</option>`;
+});
+
+function aplicarResultado() {
+  const tC = casa.value;
+  const tF = fora.value;
+  const gC = Number(golsCasa.value);
+  const gF = Number(golsFora.value);
+
+  if (tC === tF) {
+    alert("Escolha times diferentes");
+    return;
+  }
+
+  dados[tC].j++;
+  dados[tF].j++;
+
+  dados[tC].gp += gC;
+  dados[tC].gc += gF;
+  dados[tF].gp += gF;
+  dados[tF].gc += gC;
+
+  if (gC > gF) dados[tC].p += 3;
+  else if (gF > gC) dados[tF].p += 3;
+  else {
+    dados[tC].p++;
+    dados[tF].p++;
+  }
+
+  atualizarTabela();
+}
+
+function atualizarTabela() {
+  const corpo = document.getElementById("tabela");
+  corpo.innerHTML = "";
+
+  const ordem = Object.keys(dados).sort((a, b) => {
+    return (
+      dados[b].p - dados[a].p ||
+      (dados[b].gp - dados[b].gc) - (dados[a].gp - dados[a].gc) ||
+      dados[b].gp - dados[a].gp
+    );
+  });
+
+  ordem.forEach((time, i) => {
+    let classe = "";
+    if (i < 4) classe = "g4";
+    if (i >= ordem.length - 4) classe = "z4";
+
+    corpo.innerHTML += `
+      <tr class="${classe}">
+        <td>${i + 1}</td>
+        <td>${time}</td>
+        <td>${dados[time].p}</td>
+        <td>${dados[time].j}</td>
+        <td>${dados[time].gp}</td>
+        <td>${dados[time].gc}</td>
+        <td>${dados[time].gp - dados[time].gc}</td>
+      </tr>
+    `;
+  });
+}
+
+atualizarTabela();
+</script>
+
+</body>
+</html>
